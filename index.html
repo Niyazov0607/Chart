@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Korean Restaurant Research</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #080b12;
+                --surface: #0f1320;
+                --surface2: #141929;
+                --border: rgba(255, 255, 255, 0.06);
+                --text: rgba(255, 255, 255, 0.9);
+                --muted: rgba(255, 255, 255, 0.35);
+                --c1: #ff6b6b;
+                --c2: #ffd166;
+                --c3: #06d6a0;
+                --c4: #74b9ff;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Syne", sans-serif;
+                min-height: 100vh;
+                padding: 60px 32px;
+                background-image:
+                    radial-gradient(
+                        ellipse 80% 50% at 20% -10%,
+                        rgba(255, 107, 107, 0.08) 0%,
+                        transparent 60%
+                    ),
+                    radial-gradient(
+                        ellipse 60% 40% at 80% 110%,
+                        rgba(6, 214, 160, 0.06) 0%,
+                        transparent 60%
+                    );
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                padding: 32px;
+                position: relative;
+                overflow: hidden;
+                opacity: 0;
+                transform: translateY(30px);
+                animation: rise 0.7s ease forwards;
+            }
+
+            .card:nth-child(1) {
+                animation-delay: 0.05s;
+            }
+            .card:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+            .card:nth-child(3) {
+                animation-delay: 0.25s;
+            }
+            .card:nth-child(4) {
+                animation-delay: 0.35s;
+            }
+            .card:nth-child(5) {
+                animation-delay: 0.45s;
+                grid-column: 1 / -1;
+            }
+
+            @keyframes rise {
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                border-radius: 20px 20px 0 0;
+            }
+
+            .card:nth-child(1)::before {
+                background: linear-gradient(90deg, var(--c1), transparent);
+            }
+            .card:nth-child(2)::before {
+                background: linear-gradient(90deg, var(--c2), transparent);
+            }
+            .card:nth-child(3)::before {
+                background: linear-gradient(90deg, var(--c3), transparent);
+            }
+            .card:nth-child(4)::before {
+                background: linear-gradient(90deg, var(--c4), transparent);
+            }
+            .card:nth-child(5)::before {
+                background: linear-gradient(
+                    90deg,
+                    var(--c1),
+                    var(--c2),
+                    var(--c3),
+                    var(--c4)
+                );
+            }
+
+            .card-tag {
+                font-family: "Syne Mono", monospace;
+                font-size: 9px;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                margin-bottom: 10px;
+                opacity: 0.5;
+            }
+
+            .card:nth-child(1) .card-tag {
+                color: var(--c1);
+                opacity: 1;
+            }
+            .card:nth-child(2) .card-tag {
+                color: var(--c2);
+                opacity: 1;
+            }
+            .card:nth-child(3) .card-tag {
+                color: var(--c3);
+                opacity: 1;
+            }
+            .card:nth-child(4) .card-tag {
+                color: var(--c4);
+                opacity: 1;
+            }
+            .card:nth-child(5) .card-tag {
+                color: var(--muted);
+                opacity: 1;
+            }
+
+            .card-title {
+                font-size: 18px;
+                font-weight: 800;
+                margin-bottom: 28px;
+                letter-spacing: -0.02em;
+            }
+
+            .chart-wrap {
+                position: relative;
+            }
+
+            @media (max-width: 700px) {
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+                .card:nth-child(5) {
+                    grid-column: 1;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="grid">
+            <!-- Chart 1: Premium Factors (Radar) -->
+            <div class="card">
+                <div class="card-tag">01 — Premium Factors</div>
+                <div class="card-title">What Defines a Premium Restaurant</div>
+                <div class="chart-wrap">
+                    <canvas id="c1" height="260"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Quality Drivers (Horizontal Bar) -->
+            <div class="card">
+                <div class="card-tag">02 — Quality Drivers</div>
+                <div class="card-title">What Makes a Restaurant Stand Out</div>
+                <div class="chart-wrap">
+                    <canvas id="c2" height="260"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Hallyu Influence (Doughnut) -->
+            <div class="card">
+                <div class="card-tag">03 — Hallyu Influence</div>
+                <div class="card-title">
+                    Korean Culture's Effect on Food Interest
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="c3" height="260"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 4: Bill Breakdown (Doughnut) -->
+            <div class="card">
+                <div class="card-tag">04 — Spend Perception</div>
+                <div class="card-title">Where Customers Think Money Goes</div>
+                <div class="chart-wrap">
+                    <canvas id="c4" height="260"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 5: Menu Gaps (Bar) -->
+            <div class="card">
+                <div class="card-tag">05 — Menu Gaps</div>
+                <div class="card-title">
+                    What Customers Wish Were on the Menu
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="c5" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const anim = { duration: 1000, easing: "easeOutQuart" };
+
+            const gridColor = "rgba(255,255,255,0.05)";
+            const tickColor = "rgba(255,255,255,0.3)";
+
+            function mono(size) {
+                return { family: "Syne Mono, monospace", size };
+            }
+            function syne(size, weight) {
+                return {
+                    family: "Syne, sans-serif",
+                    size,
+                    weight: weight || 400,
+                };
+            }
+
+            function hbar(id, labels, data, color) {
+                const ctx = document.getElementById(id);
+                const grad = ctx.getContext("2d");
+
+                new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                data,
+                                backgroundColor: (ctx2) => {
+                                    const g =
+                                        ctx2.chart.ctx.createLinearGradient(
+                                            ctx2.chart.chartArea?.right || 400,
+                                            0,
+                                            0,
+                                            0,
+                                        );
+                                    g.addColorStop(0, color + "ff");
+                                    g.addColorStop(1, color + "33");
+                                    return g;
+                                },
+                                borderRadius: 6,
+                                borderSkipped: false,
+                            },
+                        ],
+                    },
+                    options: {
+                        indexAxis: "y",
+                        animation: anim,
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: tooltipStyle(),
+                        },
+                        scales: {
+                            x: {
+                                min: 0,
+                                max: 10,
+                                grid: { color: gridColor },
+                                ticks: {
+                                    color: tickColor,
+                                    font: mono(9),
+                                    stepSize: 2,
+                                },
+                                border: { color: "transparent" },
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: "rgba(255,255,255,0.65)",
+                                    font: mono(9),
+                                },
+                                border: { color: "transparent" },
+                            },
+                        },
+                    },
+                });
+            }
+
+            function tooltipStyle() {
+                return {
+                    backgroundColor: "rgba(10,12,22,0.95)",
+                    borderColor: "rgba(255,255,255,0.1)",
+                    borderWidth: 1,
+                    titleColor: "rgba(255,255,255,0.9)",
+                    bodyColor: "rgba(255,255,255,0.55)",
+                    padding: 12,
+                    cornerRadius: 10,
+                    displayColors: false,
+                    callbacks: { label: (ctx) => `Score: ${ctx.raw} / 10` },
+                };
+            }
+
+            // ── Chart 1: Radar ──────────────────────────────
+            new Chart(document.getElementById("c1"), {
+                type: "radar",
+                data: {
+                    labels: [
+                        "Food Quality",
+                        "Banchan",
+                        "Eco-Friendly",
+                        "Atmosphere",
+                        "Price Fairness",
+                        "Ventilation",
+                        "Imported Ingr.",
+                    ],
+                    datasets: [
+                        {
+                            data: [9.5, 9, 8.5, 8, 8, 7, 6.5],
+                            backgroundColor: "rgba(255,107,107,0.12)",
+                            borderColor: "#ff6b6b",
+                            borderWidth: 2,
+                            pointBackgroundColor: "#ff6b6b",
+                            pointBorderColor: "#080b12",
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                        },
+                    ],
+                },
+                options: {
+                    animation: anim,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: tooltipStyle(),
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                stepSize: 2,
+                                color: tickColor,
+                                font: mono(8),
+                                backdropColor: "transparent",
+                            },
+                            grid: { color: gridColor },
+                            angleLines: { color: "rgba(255,255,255,0.07)" },
+                            pointLabels: {
+                                color: "rgba(255,255,255,0.6)",
+                                font: mono(9),
+                            },
+                        },
+                    },
+                },
+            });
+
+            // ── Chart 2: Horizontal Bar ──────────────────────
+            hbar(
+                "c2",
+                [
+                    "Dishes / Food",
+                    "Ambiance",
+                    "Price",
+                    "Service",
+                    "Authenticity",
+                    "Snacks/Extras",
+                ],
+                [9.5, 8.5, 8, 8, 7.5, 7],
+                "#ffd166",
+            );
+
+            // ── Chart 3: Doughnut — Hallyu ───────────────────
+            new Chart(document.getElementById("c3"), {
+                type: "doughnut",
+                data: {
+                    labels: [
+                        "K-Dramas",
+                        "K-Pop / Idols",
+                        "Instagram / TikTok",
+                        "Word of Mouth",
+                        "Personal Curiosity",
+                    ],
+                    datasets: [
+                        {
+                            data: [9, 8, 7.5, 6, 5.5],
+                            backgroundColor: [
+                                "#06d6a0",
+                                "#00b87c",
+                                "#009963",
+                                "#007a4d",
+                                "#005c39",
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 10,
+                        },
+                    ],
+                },
+                options: {
+                    cutout: "62%",
+                    animation: anim,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "right",
+                            labels: {
+                                color: "rgba(255,255,255,0.6)",
+                                font: mono(9),
+                                padding: 14,
+                                boxWidth: 10,
+                                boxHeight: 10,
+                            },
+                        },
+                        tooltip: {
+                            ...tooltipStyle(),
+                            callbacks: {
+                                label: (ctx) =>
+                                    ` ${ctx.label}: ${ctx.raw} / 10`,
+                            },
+                        },
+                    },
+                },
+            });
+
+            // ── Chart 4: Doughnut — Bill Breakdown ───────────
+            new Chart(document.getElementById("c4"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Food & Ingredients", "Atmosphere & Brand"],
+                    datasets: [
+                        {
+                            data: [65, 35],
+                            backgroundColor: ["#74b9ff", "#2d6aad"],
+                            borderWidth: 0,
+                            hoverOffset: 10,
+                        },
+                    ],
+                },
+                options: {
+                    cutout: "70%",
+                    animation: anim,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                color: "rgba(255,255,255,0.6)",
+                                font: mono(9),
+                                padding: 20,
+                                boxWidth: 10,
+                                boxHeight: 10,
+                            },
+                        },
+                        tooltip: {
+                            ...tooltipStyle(),
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.raw}%`,
+                            },
+                        },
+                    },
+                },
+                plugins: [
+                    {
+                        id: "centerText",
+                        afterDraw(chart) {
+                            const {
+                                ctx,
+                                chartArea: { top, bottom, left, right },
+                            } = chart;
+                            const cx = (left + right) / 2;
+                            const cy = (top + bottom) / 2;
+                            ctx.save();
+                            ctx.textAlign = "center";
+                            ctx.textBaseline = "middle";
+                            ctx.font = "700 28px Syne";
+                            ctx.fillStyle = "#74b9ff";
+                            ctx.fillText("65%", cx, cy - 10);
+                            ctx.font = "400 10px Syne Mono";
+                            ctx.fillStyle = "rgba(255,255,255,0.35)";
+                            ctx.fillText("on food", cx, cy + 14);
+                            ctx.restore();
+                        },
+                    },
+                ],
+            });
+
+            // ── Chart 5: Vertical Bar — Menu Gaps ────────────
+            new Chart(document.getElementById("c5"), {
+                type: "bar",
+                data: {
+                    labels: [
+                        "Korean Snacks",
+                        "Appetizers",
+                        "Original Flavors",
+                        "Rare Delicacies",
+                        "Desserts",
+                        "Premium Meats",
+                    ],
+                    datasets: [
+                        {
+                            data: [9, 8.5, 8, 7, 6.5, 6],
+                            backgroundColor: (ctx) => {
+                                const chart = ctx.chart;
+                                if (!chart.chartArea) return "transparent";
+                                const g = chart.ctx.createLinearGradient(
+                                    0,
+                                    chart.chartArea.top,
+                                    0,
+                                    chart.chartArea.bottom,
+                                );
+                                const palette = [
+                                    "#ff6b6b",
+                                    "#ffd166",
+                                    "#06d6a0",
+                                    "#74b9ff",
+                                    "#a29bfe",
+                                    "#fd79a8",
+                                ];
+                                g.addColorStop(
+                                    0,
+                                    palette[ctx.dataIndex] + "ee",
+                                );
+                                g.addColorStop(
+                                    1,
+                                    palette[ctx.dataIndex] + "44",
+                                );
+                                return g;
+                            },
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        },
+                    ],
+                },
+                options: {
+                    animation: anim,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: tooltipStyle(),
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            grid: { color: gridColor },
+                            ticks: {
+                                color: tickColor,
+                                font: mono(9),
+                                stepSize: 2,
+                            },
+                            border: { color: "transparent" },
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: "rgba(255,255,255,0.65)",
+                                font: mono(9),
+                            },
+                            border: { color: "transparent" },
+                        },
+                    },
+                },
+            });
+        </script>
+    </body>
+</html>
